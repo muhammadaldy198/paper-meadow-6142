@@ -28,7 +28,10 @@ def test_script_writes_file():
         res = subprocess.run([sys.executable, str(here / "main.py")], env=env,
                              capture_output=True, text=True, check=True)
         assert res.stdout.strip() == main.LINE
-        assert out.read_text(encoding="utf-8").strip() == main.LINE
+        data = out.read_bytes()
+        assert data.decode("utf-8") == main.LINE  # exact content
+        assert not data.endswith(b"\n") and not data.endswith(b"\r")
+        assert len(data) == len(main.LINE)  # bytes == chars (ASCII only)
 
 
 if __name__ == "__main__":
